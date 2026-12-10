@@ -4,6 +4,7 @@ stages:
   - build
   - test
   - lint
+  - package
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -18,7 +19,7 @@ before_script:
 build:
   stage: build
   script:
-    - ./gradlew assemble --no-daemon
+    - ./gradlew bootJar --no-daemon
   artifacts:
     paths:
       - build/libs/*.jar
@@ -42,3 +43,18 @@ lint:
     paths:
       - build/reports/checkstyle/
     expire_in: 1 day
+docker-build:
+  stage: package
+  image: docker:28-cli
+  services:
+    -name: docker:28-dind
+    alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+  script:
+    - docker build -t devlogic:$CI_COMMIT_SHORT_SHA .
+  dependencies:
+    - build

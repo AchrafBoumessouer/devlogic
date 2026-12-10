@@ -32,3 +32,6 @@ checkstyle {
 	configFile = file('config/checkstyle/checkstyle.xml')
 	ignoreFailures = false
 }
+bootJar {
+	archiveFileName = 'app.jar'
+}
