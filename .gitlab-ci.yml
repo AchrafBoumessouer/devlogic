@@ -3,6 +3,7 @@ image: eclipse-temurin:17-jdk
 stages:
   - build
   - test
+  - lint
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -31,3 +32,13 @@ test:
     when: always
     reports:
       junit: build/test-results/test/*.xml
+
+lint:
+  stage: lint
+  script:
+    - ./gradlew checkstyleMain checkstyleTest --no-daemon
+  artifacts:
+    when: always
+    paths:
+      - build/reports/checkstyle/
+    expire_in: 1 day
