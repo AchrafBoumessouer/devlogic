@@ -47,8 +47,8 @@ docker-build:
   stage: package
   image: docker:28-cli
   services:
-    -name: docker:28-dind
-    alias: docker
+    - name: docker:28-dind
+      alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
