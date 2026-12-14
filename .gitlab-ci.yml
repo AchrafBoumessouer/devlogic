@@ -5,6 +5,7 @@ stages:
   - test
   - lint
   - package
+  - deloy
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -60,3 +61,14 @@ docker-build:
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   dependencies:
     - build
+
+deploy-staging:
+  stage: deploy
+  image: docker:28-cli
+
+  script:
+    - export BACKEND_IMAGE="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker compose -f docker-compose.staging.yml config --quiet
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
