@@ -4,6 +4,7 @@ stages:
   - build
   - test
   - lint
+  - sonar
   - package
   - deploy
 variables:
@@ -29,7 +30,7 @@ build:
 test:
   stage: test
   script:
-    - ./gradlew test --no-daemon
+    - ./gradlew test jacocoTestReport --no-daemon
   artifacts:
     when: always
     reports:
@@ -72,3 +73,14 @@ deploy-staging:
 
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+
+sonar:
+  stage: sonar
+  variables:
+    GIT_DEPTH: "0"
+    SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+  script:
+    - ./gradlew test jacocoTestReport sonar --no-daemon
+  allow_failure: false
+  rules:
+    - if: '$SONAR_HOST_URL && $SONAR_TOKEN'
